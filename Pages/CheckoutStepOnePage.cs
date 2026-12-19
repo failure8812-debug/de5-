@@ -14,7 +14,8 @@ public class CheckoutStepOnePage : BasePage
     private readonly By _cancelButton = By.CssSelector("[data-test='cancel']");
     private readonly By _errorBanner = By.CssSelector("[data-test='error']");
 
-    public CheckoutStepOnePage(IWebDriver driver, int timeoutSeconds = 10) : base(driver, timeoutSeconds) { }
+    public CheckoutStepOnePage(IWebDriver driver, int timeoutSeconds = 10, int stepDelayMs = 0, int typeCharDelayMs = 0)
+        : base(driver, timeoutSeconds, stepDelayMs, typeCharDelayMs) { }
 
     public void WaitUntilLoaded()
     {

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using NUnit.Framework;
 
-namespace SauceDemo.Exam.De05.TestData;
+namespace SauceDemo.Exam.De05.Config;
 
 public class CheckoutE2ECase
 {
@@ -18,7 +18,7 @@ public class CheckoutE2ECase
         var fullPath = Path.Combine(TestContext.CurrentContext.TestDirectory, relativePath);
         if (!File.Exists(fullPath))
         {
-            throw new FileNotFoundException($"Không tìm thấy file dữ liệu test: {fullPath}");
+            throw new FileNotFoundException($"Không tìm thấy file dữ liệu test: {fullPath}", fullPath);
         }
 
         var json = File.ReadAllText(fullPath);
@@ -29,7 +29,7 @@ public class CheckoutE2ECase
 
         if (cases.Count == 0)
         {
-            throw new InvalidOperationException($"File dữ liệu test rỗng: {fullPath}");
+            throw new InvalidOperationException($"File dữ liệu test rỗng hoặc không hợp lệ: {fullPath}");
         }
 
         foreach (var item in cases)

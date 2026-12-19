@@ -12,7 +12,8 @@ public class CheckoutCompletePage : BasePage
     private readonly By _backHomeButton = By.CssSelector("[data-test='back-to-products']");
     private readonly By _shoppingCartBadge = By.CssSelector("[data-test='shopping-cart-badge']");
 
-    public CheckoutCompletePage(IWebDriver driver, int timeoutSeconds = 10) : base(driver, timeoutSeconds) { }
+    public CheckoutCompletePage(IWebDriver driver, int timeoutSeconds = 10, int stepDelayMs = 0, int typeCharDelayMs = 0)
+        : base(driver, timeoutSeconds, stepDelayMs, typeCharDelayMs) { }
 
     public void WaitUntilLoaded()
     {

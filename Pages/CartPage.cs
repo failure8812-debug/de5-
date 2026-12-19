@@ -12,7 +12,8 @@ public class CartPage : BasePage
     private readonly By _checkoutButton = By.CssSelector("[data-test='checkout']");
     private readonly By _continueShoppingButton = By.CssSelector("[data-test='continue-shopping']");
 
-    public CartPage(IWebDriver driver, int timeoutSeconds = 10) : base(driver, timeoutSeconds) { }
+    public CartPage(IWebDriver driver, int timeoutSeconds = 10, int stepDelayMs = 0, int typeCharDelayMs = 0)
+        : base(driver, timeoutSeconds, stepDelayMs, typeCharDelayMs) { }
 
     public void WaitUntilLoaded()
     {

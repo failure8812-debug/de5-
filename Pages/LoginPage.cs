@@ -12,7 +12,8 @@ public class LoginPage : BasePage
     private readonly By _loginButton = By.CssSelector("[data-test='login-button']");
     private readonly By _errorBanner = By.CssSelector("[data-test='error']");
 
-    public LoginPage(IWebDriver driver, int timeoutSeconds = 10) : base(driver, timeoutSeconds) { }
+    public LoginPage(IWebDriver driver, int timeoutSeconds = 10, int stepDelayMs = 0, int typeCharDelayMs = 0)
+        : base(driver, timeoutSeconds, stepDelayMs, typeCharDelayMs) { }
 
     public void Open(string baseUrl)
     {

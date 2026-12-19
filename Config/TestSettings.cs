@@ -10,8 +10,10 @@ public class TestSettings
     public bool Headless { get; set; } = false;
     public int TimeoutSeconds { get; set; } = 10;
     public string WindowSize { get; set; } = "1920,1080";
-    public string Username { get; set; } = "standard_user";
-    public string Password { get; set; } = "secret_sauce";
+    public string StandardUser { get; set; } = "standard_user";
+    public string StandardPassword { get; set; } = "secret_sauce";
+    public int DemoStepDelayMs { get; set; } = 0;
+    public int DemoTypeCharDelayMs { get; set; } = 0;
     public bool IncludeFailDemo { get; set; } = false;
 
     public static TestSettings Load()
@@ -24,7 +26,7 @@ public class TestSettings
         var settings = new TestSettings();
         config.Bind(settings);
 
-        // Hỗ trợ override trên CI (GitHub Actions) qua biến môi trường
+        // Hỗ trợ override trên CI (GitHub Actions) hoặc khi demo trực tiếp bằng biến môi trường
         var envHeadless = Environment.GetEnvironmentVariable("HEADLESS");
         if (bool.TryParse(envHeadless, out var isHeadless))
         {
@@ -35,6 +37,18 @@ public class TestSettings
         if (bool.TryParse(envIncludeFailDemo, out var includeFailDemo))
         {
             settings.IncludeFailDemo = includeFailDemo;
+        }
+
+        var envStepDelay = Environment.GetEnvironmentVariable("DEMO_STEP_DELAY_MS");
+        if (int.TryParse(envStepDelay, out var stepDelay) && stepDelay >= 0)
+        {
+            settings.DemoStepDelayMs = stepDelay;
+        }
+
+        var envTypeDelay = Environment.GetEnvironmentVariable("DEMO_TYPE_CHAR_DELAY_MS");
+        if (int.TryParse(envTypeDelay, out var typeDelay) && typeDelay >= 0)
+        {
+            settings.DemoTypeCharDelayMs = typeDelay;
         }
 
         var envBrowser = Environment.GetEnvironmentVariable("BROWSER");
@@ -49,16 +63,16 @@ public class TestSettings
             settings.BaseUrl = envBaseUrl;
         }
 
-        var envUsername = Environment.GetEnvironmentVariable("SAUCE_USERNAME");
-        if (!string.IsNullOrWhiteSpace(envUsername))
+        var envUser = Environment.GetEnvironmentVariable("SAUCE_USERNAME");
+        if (!string.IsNullOrWhiteSpace(envUser))
         {
-            settings.Username = envUsername;
+            settings.StandardUser = envUser;
         }
 
-        var envPassword = Environment.GetEnvironmentVariable("SAUCE_PASSWORD");
-        if (!string.IsNullOrWhiteSpace(envPassword))
+        var envPass = Environment.GetEnvironmentVariable("SAUCE_PASSWORD");
+        if (!string.IsNullOrWhiteSpace(envPass))
         {
-            settings.Password = envPassword;
+            settings.StandardPassword = envPass;
         }
 
         return settings;

@@ -17,7 +17,8 @@ public class InventoryPage : BasePage
     private static By RemoveButton(string itemSlug) =>
         By.CssSelector($"[data-test='remove-{itemSlug}']");
 
-    public InventoryPage(IWebDriver driver, int timeoutSeconds = 10) : base(driver, timeoutSeconds) { }
+    public InventoryPage(IWebDriver driver, int timeoutSeconds = 10, int stepDelayMs = 0, int typeCharDelayMs = 0)
+        : base(driver, timeoutSeconds, stepDelayMs, typeCharDelayMs) { }
 
     public void WaitUntilLoaded()
     {

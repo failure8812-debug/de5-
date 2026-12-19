@@ -13,7 +13,8 @@ public class CheckoutStepTwoPage : BasePage
     private readonly By _totalLabel = By.CssSelector("[data-test='total-label']");
     private readonly By _finishButton = By.CssSelector("[data-test='finish']");
 
-    public CheckoutStepTwoPage(IWebDriver driver, int timeoutSeconds = 10) : base(driver, timeoutSeconds) { }
+    public CheckoutStepTwoPage(IWebDriver driver, int timeoutSeconds = 10, int stepDelayMs = 0, int typeCharDelayMs = 0)
+        : base(driver, timeoutSeconds, stepDelayMs, typeCharDelayMs) { }
 
     public void WaitUntilLoaded()
     {
