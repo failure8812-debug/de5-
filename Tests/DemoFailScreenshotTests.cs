@@ -21,9 +21,9 @@ public class DemoFailScreenshotTests : BaseTest
             Assert.Ignore("Bỏ qua ca FailDemo vì INCLUDE_FAIL_DEMO=false.");
         }
 
-        var loginPage = new LoginPage(Driver, Settings.TimeoutSeconds);
+        var loginPage = new LoginPage(Driver, Settings.TimeoutSeconds, Settings.DemoStepDelayMs, Settings.DemoTypeCharDelayMs);
         loginPage.Open(Settings.BaseUrl);
-        loginPage.Login(Settings.Username, "wrong_password_demo");
+        loginPage.Login(Settings.StandardUser, "wrong_password_demo");
 
         // Cố tình assert sai để chứng minh BaseTest.BaseTearDown tự chụp ảnh màn hình .png vào screenshots/
         Assert.That(
