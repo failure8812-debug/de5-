@@ -12,6 +12,7 @@ public class TestSettings
     public string WindowSize { get; set; } = "1920,1080";
     public string Username { get; set; } = "standard_user";
     public string Password { get; set; } = "secret_sauce";
+    public bool IncludeFailDemo { get; set; } = false;
 
     public static TestSettings Load()
     {
@@ -28,6 +29,12 @@ public class TestSettings
         if (bool.TryParse(envHeadless, out var isHeadless))
         {
             settings.Headless = isHeadless;
+        }
+
+        var envIncludeFailDemo = Environment.GetEnvironmentVariable("INCLUDE_FAIL_DEMO");
+        if (bool.TryParse(envIncludeFailDemo, out var includeFailDemo))
+        {
+            settings.IncludeFailDemo = includeFailDemo;
         }
 
         var envBrowser = Environment.GetEnvironmentVariable("BROWSER");
