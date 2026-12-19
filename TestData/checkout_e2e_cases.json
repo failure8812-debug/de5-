@@ -1,0 +1,62 @@
+[
+  {
+    "CaseName": "Order_1Item_VietnameseDiacritics",
+    "Items": [
+      "sauce-labs-backpack"
+    ],
+    "FirstName": "Nguyễn Văn",
+    "LastName": "Minh",
+    "PostalCode": "700000"
+  },
+  {
+    "CaseName": "Order_2Items_US_ShortZip",
+    "Items": [
+      "sauce-labs-backpack",
+      "sauce-labs-onesie"
+    ],
+    "FirstName": "John",
+    "LastName": "Doe",
+    "PostalCode": "1001"
+  },
+  {
+    "CaseName": "Order_3Items_HyphenatedName",
+    "Items": [
+      "sauce-labs-backpack",
+      "sauce-labs-bike-light",
+      "sauce-labs-bolt-t-shirt"
+    ],
+    "FirstName": "Jean-Luc",
+    "LastName": "Picard-Smith",
+    "PostalCode": "75008-0042"
+  },
+  {
+    "CaseName": "Order_1Item_LongPostalCode",
+    "Items": [
+      "sauce-labs-fleece-jacket"
+    ],
+    "FirstName": "Anna-Marie",
+    "LastName": "O'Connor",
+    "PostalCode": "1234567890-99"
+  },
+  {
+    "CaseName": "Order_2Items_VietnameseFullDiacritics",
+    "Items": [
+      "sauce-labs-bike-light",
+      "sauce-labs-fleece-jacket"
+    ],
+    "FirstName": "Trần Thị",
+    "LastName": "Hương",
+    "PostalCode": "10000"
+  },
+  {
+    "CaseName": "Order_3Items_IncludeRedTShirt",
+    "Items": [
+      "sauce-labs-onesie",
+      "sauce-labs-bolt-t-shirt",
+      "test.allthethings()-t-shirt-(red)"
+    ],
+    "FirstName": "Lê Hoàng",
+    "LastName": "Anh-Tuấn",
+    "PostalCode": "5"
+  }
+]
