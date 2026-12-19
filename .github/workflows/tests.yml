@@ -5,10 +5,16 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,33 +24,33 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Check Google Chrome version
+        run: google-chrome --version
+
       - name: Restore dependencies
-        run: dotnet restore SauceDemo.Exam.De05.csproj
+        run: dotnet restore SauceDemo.Exam.De05.sln
 
-      - name: Build project
-        run: dotnet build SauceDemo.Exam.De05.csproj --configuration Release --no-restore
+      - name: Build (Release)
+        run: dotnet build SauceDemo.Exam.De05.sln --no-restore --configuration Release
 
-      - name: Run NUnit Tests (Chrome Headless)
+      - name: Run NUnit Tests (Headless)
         env:
           HEADLESS: "true"
+          INCLUDE_FAIL_DEMO: "false"
         run: >
-          dotnet test SauceDemo.Exam.De05.csproj
+          dotnet test SauceDemo.Exam.De05.sln
           --no-build --configuration Release
+          --filter "TestCategory!=FailDemo"
           --logger "trx;LogFileName=test-results.trx"
           --results-directory ./TestResults
 
-      - name: Upload Test Results (.trx)
+      - name: Upload Test Results & Screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-trx
-          path: TestResults/
+          name: test-results-and-screenshots
+          path: |
+            TestResults/
+            screenshots/
           if-no-files-found: warn
-
-      - name: Upload Screenshots (on failure)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: failure-screenshots
-          path: screenshots/*.png
-          if-no-files-found: ignore
+          retention-days: 14
