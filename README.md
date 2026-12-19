@@ -20,10 +20,10 @@
 
 | STT | Vai trò | Họ và tên | MSSV | GitHub | Nhánh Git & PR | Phần phụ trách |
 |---|---|---|---|---|---|---|
-| 1 | **TV1 (Architect / POM)** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 1** (POM & locator `private`) + **Câu 6** (Quản lý repo & merge PR) |
-| 2 | **TV2 (Automation & Explicit Wait)** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 2** (Luồng Checkout E2E & `WebDriverWait`) |
-| 3 | **TV3 (Data-Driven, Parallel & Report)** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 3** (Config & Data-Driven JSON) + **Câu 4** (Parallel, Log, `.trx`, ảnh lỗi) |
-| 4 | **TV4 (AI Audit, CI/CD & Docs)** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 5** (Thẩm định & bắt lỗi AI) + **Câu 7** (GitHub Actions CI) + **Câu 8** (`README.md`, badge & `screenshots/`) |
+| 1 | **TV1 (Trưởng nhóm)** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 1** (POM & locator `private`) + **Câu 6** (Khởi tạo repo & merge PR) |
+| 2 | **TV2** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 2** (Luồng Checkout E2E & `WebDriverWait`) + **Câu 3** (Config & Data-Driven JSON) |
+| 3 | **TV3** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 4** (Parallel, Log, `.trx`, ảnh lỗi) + **Câu 5** (Thẩm định & bắt lỗi AI) |
+| 4 | **TV4** | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | *(Chưa điền)* | **Câu 7** (GitHub Actions CI) + **Câu 8** (`README.md`, badge & `screenshots/`) |
 
 ---
 
@@ -57,9 +57,10 @@
 │   └── workflows/
 │       └── tests.yml                   # GitHub Actions CI (Chrome Headless + upload artifact)
 ├── Config/
+│   ├── CheckoutE2ECase.cs              # Model ánh xạ dữ liệu & loader JSON cho [TestCaseSource]
 │   └── TestSettings.cs                 # Đọc appsettings.json + override env HEADLESS / INCLUDE_FAIL_DEMO...
 ├── Pages/
-│   ├── BasePage.cs                     # Hàm WebDriverWait dùng chung (WaitVisible, WaitClickable, WaitInvisible...)
+│   ├── BasePage.cs                     # Hàm WebDriverWait & DemoPause/gõ chậm (Task.Delay)
 │   ├── LoginPage.cs                    # POM trang đăng nhập
 │   ├── InventoryPage.cs                # POM trang danh sách sản phẩm (/inventory.html)
 │   ├── CartPage.cs                     # POM trang giỏ hàng (/cart.html)
@@ -67,13 +68,12 @@
 │   ├── CheckoutStepTwoPage.cs          # POM bước 2 thanh toán (/checkout-step-two.html)
 │   └── CheckoutCompletePage.cs         # POM trang hoàn tất (/checkout-complete.html)
 ├── TestData/
-│   ├── CheckoutE2ECase.cs              # Model & JSON loader cho [TestCaseSource]
 │   └── checkout_e2e_cases.json         # Bộ 6 test case Data-Driven
 ├── Tests/
 │   ├── AI_Generated_Draft.cs           # Bản test AI sau khi thẩm định & sửa chuẩn
 │   ├── BaseTest.cs                     # Khởi tạo ChromeDriver, logging [START]/[END], chụp ảnh khi FAIL
 │   ├── DemoFailScreenshotTests.cs      # Ca demo fail chủ đích ([Category("FailDemo")])
-│   └── LegacyCheckoutE2ETests.cs       # Kiểm thử trọn luồng E2E Checkout Happy Path (đã refactor)
+│   └── LegacyCheckoutE2ETests.cs       # Kiểm thử luồng E2E Checkout + tính tổng tiền (đã refactor)
 ├── screenshots/                        # Ảnh chụp lỗi tự động & ảnh minh chứng
 ├── AI_Audit_Report.md                  # Prompt, bảng GIỮ/BỎ/SỬA & biên bản bắt 4 lỗi AI
 ├── appsettings.json                    # Cấu hình BaseUrl, Browser, Headless, TimeoutSeconds, WindowSize...
@@ -106,7 +106,7 @@ dotnet build SauceDemo.Exam.De05.sln --configuration Release --no-restore
 dotnet test SauceDemo.Exam.De05.sln --no-build --configuration Release --filter "TestCategory!=FailDemo" --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
 ```
 
-*(Nếu máy local RAM thấp < 4 GB, thêm `-- NUnit.NumberOfTestWorkers=1` ở cuối lệnh để tránh mở đồng thời 2 Chrome.)*
+*(Nếu máy local RAM thấp < 4 GB, thêm `-- NUnit.NumberOfTestWorkers=1` ở cuối lệnh. Để xem trình duyệt thao tác chậm khi demo, đặt `$env:DEMO_STEP_DELAY_MS="700"` và `$env:DEMO_TYPE_CHAR_DELAY_MS="50"`.)*
 
 ### 5.3. Chạy ca Demo Fail chụp ảnh màn hình lỗi tự động
 
@@ -149,8 +149,10 @@ done
 | `Headless` | `false` | Bật/tắt chạy ẩn trình duyệt | `HEADLESS=true` / `false` |
 | `TimeoutSeconds` | `10` | Thời gian chờ tối đa cho `WebDriverWait` | — |
 | `WindowSize` | `"1920,1080"` | Kích thước cửa sổ trình duyệt | — |
-| `Username` | `"standard_user"` | Tài khoản đăng nhập chuẩn | `SAUCE_USERNAME` |
-| `Password` | `"secret_sauce"` | Mật khẩu đăng nhập chuẩn | `SAUCE_PASSWORD` |
+| `StandardUser` | `"standard_user"` | Tài khoản đăng nhập chuẩn | `SAUCE_USERNAME` |
+| `StandardPassword` | `"secret_sauce"` | Mật khẩu đăng nhập chuẩn | `SAUCE_PASSWORD` |
+| `DemoStepDelayMs` | `0` | Độ trễ quan sát giữa các bước (ms, `Task.Delay`) | `DEMO_STEP_DELAY_MS` |
+| `DemoTypeCharDelayMs` | `0` | Độ trễ gõ phím từng ký tự (ms, `Task.Delay`) | `DEMO_TYPE_CHAR_DELAY_MS` |
 | `IncludeFailDemo` | `false` | Bật/tắt ca `[Category("FailDemo")]` | `INCLUDE_FAIL_DEMO=true` / `false` |
 
 ---
@@ -170,30 +172,31 @@ Mỗi khi `push` hoặc mở `pull_request` vào nhánh `main` (hoặc chạy th
 ## 7. Kết quả kiểm thử thực tế (ngày `2026-12-19`)
 
 ### 7.1. Build (`Release`) & Audit mã nguồn
-- `dotnet build SauceDemo.Exam.De05.sln --configuration Release --no-restore` → **Build succeeded (0 Warning, 0 Error)** trong `13.31s`.
+- `dotnet build SauceDemo.Exam.De05.sln --configuration Release --no-restore` → **Build succeeded (0 Warning, 0 Error)** trong `13.07s`.
 - Audit mã nguồn: **0** lệnh `Thread.Sleep` thực thi, **0** tham chiếu `By.*` trong thư mục `Tests/`.
 
 ### 7.2. Chạy ổn định 3 lần liên tiếp đều XANH (Câu 2 — Headless)
 
-Lệnh chạy: `HEADLESS=true INCLUDE_FAIL_DEMO=false` + `--filter "TestCategory!=FailDemo"` *(trên máy local RAM ~3.6 GB thêm `-- NUnit.NumberOfTestWorkers=1`; chế độ song song `[Parallelizable(ParallelScope.Fixtures)]` đã kiểm chứng 7/7 Passed trong `54 s`)*:
+Lệnh chạy: `HEADLESS=true INCLUDE_FAIL_DEMO=false` + `--filter "TestCategory!=FailDemo"` *(trên máy local RAM ~3.6 GB thêm `-- NUnit.NumberOfTestWorkers=1`; mã nguồn vẫn giữ `[Parallelizable(ParallelScope.Fixtures)]` cho CI)*:
 
 | Lần chạy | Passed | Failed | Skipped | Total | Thời gian | File báo cáo `.trx` |
 |---|---:|---:|---:|---:|---|---|
-| Lần 1 | **7** | 0 | 0 | 7 | `45 s` | `TestResults/test-results-run1.trx` |
-| Lần 2 | **7** | 0 | 0 | 7 | `38 s` | `TestResults/test-results-run2.trx` |
-| Lần 3 | **7** | 0 | 0 | 7 | `49 s` | `TestResults/test-results.trx` |
+| Lần 1 | **8** | 0 | 0 | 8 | `1 m 6 s` | `TestResults/test-results-run1.trx` |
+| Lần 2 | **8** | 0 | 0 | 8 | `39 s` | `TestResults/test-results-run2.trx` |
+| Lần 3 | **8** | 0 | 0 | 8 | `39 s` | `TestResults/test-results.trx` |
 
-Chi tiết 7/7 ca kiểm thử từ `TestResults/test-results.trx` (Lần 3):
+Chi tiết 8/8 ca kiểm thử từ `TestResults/test-results.trx` (Lần 3):
 
 | Test Case | Kết quả | Thời gian |
 |---|---|---|
-| `Order_1Item_VietnameseDiacritics` | Passed | `5.74s` |
-| `Order_2Items_US_ShortZip` | Passed | `5.59s` |
-| `Order_3Items_HyphenatedName` | Passed | `6.61s` |
-| `Order_1Item_LongPostalCode` | Passed | `6.87s` |
-| `Order_2Items_VietnameseFullDiacritics` | Passed | `12.35s` |
-| `Order_3Items_IncludeRedTShirt` | Passed | `7.11s` |
-| `FinishOrder_ShouldShowThankYouMessage_AndClearCart` | Passed | `5.04s` |
+| `Order_1Item_VietnameseDiacritics` | Passed | `5.29s` |
+| `Order_2Items_US_ShortZip` | Passed | `5.03s` |
+| `Order_3Items_HyphenatedName` | Passed | `5.06s` |
+| `Order_1Item_LongPostalCode` | Passed | `4.82s` |
+| `Order_2Items_VietnameseFullDiacritics` | Passed | `4.85s` |
+| `Order_3Items_IncludeRedTShirt` | Passed | `4.89s` |
+| `CompleteOrder_VerifyPriceCalculation_AndOrderSummary` | Passed | `4.94s` |
+| `FinishOrder_ShouldShowThankYouMessage_AndClearCart` | Passed | `4.67s` |
 
 ### 7.3. Ảnh minh chứng hoàn tất đơn hàng (Happy Path)
 
@@ -202,7 +205,7 @@ Chi tiết 7/7 ca kiểm thử từ `TestResults/test-results.trx` (Lần 3):
 ### 7.4. Kiểm chứng tự động chụp ảnh màn hình khi FAIL (Câu 4)
 
 Chạy `HEADLESS=true INCLUDE_FAIL_DEMO=true` với `--filter "TestCategory=FailDemo"`:
-- Log ghi đầy đủ `[START]`, `[END] | Status=Failed | Elapsed=1536ms`, `[SCREENSHOT] Đã lưu ảnh: ...`.
+- Log ghi đầy đủ `[START]`, `[SHOT]  Saved failure/evidence screenshot: ...`, `[END] | Status=Failed`.
 - Ảnh chụp tự động từ `BaseTest.BaseTearDown`:
 
 ![Ảnh chụp màn hình tự động khi ca FailDemo thất bại](screenshots/FAIL_Login_WithInvalidPassword_DemoFailCapturesScreenshot_20261219_121627_984.png)
