@@ -1,0 +1,14 @@
+# .NET build and test artifacts
+bin/
+obj/
+TestResults/
+
+# IDE & OS files
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+
+# Temporary Microsoft Office lock files
+~$*
